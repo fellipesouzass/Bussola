@@ -368,6 +368,11 @@
   }
   function renderTxList(animate, flashId) {
     const list = filteredTx(), hoje = today();
+    // contas fixas (despesas) JÁ PAGAS saem da lista para não se confundirem com as que ainda faltam pagar;
+    // seguem nos totais (é gasto real) e aparecem ao buscar por texto e em Contas › Fixas e recorrentes
+    const ocultas = ui.q ? [] : list.filter((t) => t.conta_fixa_id && t.tipo === 'despesa');
+    const visiveis = ocultas.length ? list.filter((t) => !(t.conta_fixa_id && t.tipo === 'despesa')) : list;
+    const fixPagas = ocultas.reduce((s, t) => s + t.valor, 0);
     // contas fixas / receitas recorrentes ainda não lançadas do mês: aparecem na lista (data de vencimento) e entram nos totais
     const d0 = D();
     const mostraFixas = !ui.q && ui.fConta === 'todas';
@@ -380,13 +385,14 @@
     const stat = (l, v, k, sub) => '<div class="card stat" style="padding:14px 16px"><div class="eyebrow">' + l + '</div><div class="stat-value money ' + k + '" style="font-size:22px">' + R(v) + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>';
     $('#txSum').innerHTML = '<div class="grid g3">' +
       stat('Receitas', rec, 'pos', fixRec ? 'inclui ' + R(fixRec) + ' a receber (recorrentes)' : '') +
-      stat('Despesas', desp, 'neg', fixDesp ? 'inclui ' + R(fixDesp) + ' em contas fixas a pagar' : '') +
+      stat('Despesas', desp, 'neg', [fixPagas ? R(fixPagas) + ' em contas fixas já pagas' : '', fixDesp ? R(fixDesp) + ' em contas fixas a pagar' : ''].filter(Boolean).map((s, i) => (i ? 'e ' : 'inclui ') + s).join(' ')) +
       stat('Saldo', rec - desp, rec - desp < 0 ? 'neg' : 'pos', fixDesp || fixRec ? 'considerando as fixas do mês' : '') +
-      '</div>' + (ui.q ? '<p class="hint" style="margin-top:10px">Buscando em todos os meses — ' + list.length + ' resultado' + (list.length === 1 ? '' : 's') + '.</p>' : '');
+      '</div>' + (ui.q ? '<p class="hint" style="margin-top:10px">Buscando em todos os meses — ' + list.length + ' resultado' + (list.length === 1 ? '' : 's') + '.</p>' : '') +
+      (ocultas.length ? '<p class="hint" style="margin-top:10px">' + ocultas.length + ' conta' + (ocultas.length === 1 ? ' fixa paga não aparece' : 's fixas pagas não aparecem') + ' na lista — aqui ficam só os lançamentos e o que ainda falta pagar. <button class="link" data-act="goto-fixas">Ver contas fixas</button></p>' : '');
     let html = '', last = '';
     const dayTotals = {};
-    list.forEach((t) => { const k = t.dataCaixa || t.data; dayTotals[k] = (dayTotals[k] || 0) + (t.tipo === 'receita' ? t.valor : -t.valor); });
-    const itens = [...list.map((t) => ({ data: t.dataCaixa || t.data, t })), ...previstas.map((o) => ({ data: o.due, o }))]
+    visiveis.forEach((t) => { const k = t.dataCaixa || t.data; dayTotals[k] = (dayTotals[k] || 0) + (t.tipo === 'receita' ? t.valor : -t.valor); });
+    const itens = [...visiveis.map((t) => ({ data: t.dataCaixa || t.data, t })), ...previstas.map((o) => ({ data: o.due, o }))]
       .sort((x, y) => (x.data < y.data ? 1 : x.data > y.data ? -1 : (x.o ? 1 : 0) - (y.o ? 1 : 0)));
     itens.forEach((it) => {
       if (it.data !== last) { last = it.data; html += '<div class="day-head"><span>' + esc(C.dayHeading(it.data, hoje)) + ' · ' + C.fmtShort(it.data) + '</span><span class="money">' + (dayTotals[it.data] != null ? R(dayTotals[it.data], { sign: true }) : '') + '</span></div>'; }

@@ -1,7 +1,7 @@
 {
-  "version": "1.9.0",
-  "date": "2026-11-28",
+  "version": "1.9.1",
+  "date": "2026-12-02",
   "notes": [
-    "Fatura do mês em PDF: botão em Transações gera o modelo com todos os gastos do mês, em azul"
+    "Transações: contas fixas já pagas saem da lista (seguem nos totais e na busca); ficam só os lançamentos e o que falta pagar"
   ]
 }
