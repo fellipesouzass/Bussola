@@ -149,26 +149,26 @@
 
   /* --------------------------------------------------------------------- fatura */
 
-  /** Ciclo de fatura (fechamento a fechamento) que contém a data `ref`. */
+  /** Ciclo de fatura que contém a data `ref`: do dia do fechamento anterior (inclusive) até o dia anterior ao fechamento (`last`); `end` é o dia do fechamento, que identifica a fatura. A compra feita no dia do fechamento já vai para a fatura seguinte. */
   function invoiceCycle(conta, ref) {
     const fech = conta.dia_fechamento || 1;
     const venc = conta.dia_vencimento || fech;
     const { y, m, d } = parseISO(ref);
     let end = { y, m };
-    if (d > clampDay(y, m, fech)) end = shiftMonth(y, m, 1);
+    if (d >= clampDay(y, m, fech)) end = shiftMonth(y, m, 1);
     const endISO = isoOf(end.y, end.m, clampDay(end.y, end.m, fech));
     const prev = shiftMonth(end.y, end.m, -1);
     const prevClose = isoOf(prev.y, prev.m, clampDay(prev.y, prev.m, fech));
     let due = end;
     if (venc <= fech) due = shiftMonth(end.y, end.m, 1);
-    return { start: addDays(prevClose, 1), end: endISO, due: isoOf(due.y, due.m, clampDay(due.y, due.m, venc)) };
+    return { start: prevClose, end: endISO, last: addDays(endISO, -1), due: isoOf(due.y, due.m, clampDay(due.y, due.m, venc)) };
   }
 
   /**
    * Em qual fatura cai uma compra feita em `dataISO` neste cartão?
    * Retorna o ciclo (start/end/due), o mês de vencimento e `delta` = meses entre o mês da compra e o mês em que a fatura vence
    * (0 = vem no próprio mês da compra, 1 = mês seguinte, 2 = daqui a dois meses…).
-   * Compra no dia do fechamento ainda entra na fatura que fecha naquele dia; a partir do dia seguinte, vai para a próxima.
+   * Compra no dia do fechamento já entra na fatura seguinte.
    */
   function invoiceFor(conta, dataISO) {
     const c = invoiceCycle(conta, dataISO);
@@ -184,7 +184,7 @@
     const c = invoiceCycle(conta, ref);
     let total = 0;
     for (const t of txs) {
-      if (t.conta_id !== conta.id || t.data < c.start || t.data > c.end) continue;
+      if (t.conta_id !== conta.id || t.data < c.start || t.data >= c.end) continue;
       total -= signed(t);
     }
     return { ...c, total };
@@ -195,7 +195,7 @@
    * Compras de uma fatura paga saem da fatura pendente e do limite comprometido, mas continuam no histórico.
    */
   const invoiceIsPaid = (conta, cycle, today) => today > cycle.due || (conta.faturas_pagas || []).includes(cycle.end);
-  const invoiceStatus = (conta, cycle, today) => (invoiceIsPaid(conta, cycle, today) ? 'paga' : today <= cycle.end ? 'aberta' : 'fechada');
+  const invoiceStatus = (conta, cycle, today) => (invoiceIsPaid(conta, cycle, today) ? 'paga' : today < cycle.end ? 'aberta' : 'fechada');
 
   /** Faturas ainda pendentes (abertas ou fechadas e não vencidas), em ordem, com o total de cada uma. */
   function invoiceList(conta, txs, today) {

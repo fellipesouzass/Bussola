@@ -1,7 +1,7 @@
 {
-  "version": "1.9.1",
-  "date": "2026-12-02",
+  "version": "1.9.2",
+  "date": "2026-12-04",
   "notes": [
-    "Transações: contas fixas já pagas saem da lista (seguem nos totais e na busca); ficam só os lançamentos e o que falta pagar"
+    "Cartão: compras feitas no dia do fechamento da fatura já vão para a fatura e o mês seguintes"
   ]
 }
