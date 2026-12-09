@@ -1,6 +1,6 @@
 {
   "name": "bussola",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "private": true,
   "description": "Bússola — organização financeira pessoal (HTML, CSS e JS, sem dependências).",
   "scripts": {
