@@ -415,9 +415,11 @@ table.prev { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .proj, .donut-wrap { grid-template-columns: minmax(0, 1fr); }
   .proj .gauge { max-width: 200px; }
   /* folha ancorada na área VISÍVEL (visualViewport): com o teclado aberto ela continua inteira acima dele */
-  .dlg { position: fixed; top: var(--vvt, 0px); right: 0; bottom: auto; left: 0; width: 100vw; max-width: 100vw; height: var(--vvh, 100dvh); max-height: none; margin: 0; }
+  .dlg { position: fixed; top: var(--vvt, 0px); right: auto; bottom: auto; left: var(--vvl, 0px); width: var(--vvw, 100vw); max-width: var(--vvw, 100vw); height: var(--vvh, 100dvh); max-height: none; margin: 0; }
   .dlg[open] { display: flex; align-items: flex-end; }
-  .dlg.wide { width: 100vw; }
+  .dlg.wide { width: var(--vvw, 100vw); }
+  /* iOS dá zoom ao focar campo com menos de 16px — o que fazia a tela correr para os lados */
+  .dlg input:not(.amount), .dlg select, .dlg textarea, .input, .select { font-size: 16px; }
   .dlg-card { width: 100%; border-radius: 26px 26px 0 0; max-height: calc(var(--vvh, 100dvh) - 8px); padding-bottom: calc(22px + var(--safe-b)); transform: translateY(100%); }
   .row-act { display: none; }
   .month-label { min-width: 118px; }
@@ -465,4 +467,4 @@ table.prev { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 /* Página de fundo travada enquanto um diálogo está aberto (celular) */
 body.scroll-locked { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
-.dlg-card { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.dlg-card { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-x: hidden; touch-action: pan-y; }

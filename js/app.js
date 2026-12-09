@@ -123,18 +123,21 @@
     if (!vv) return;
     dlg.style.setProperty('--vvh', vv.height + 'px');
     dlg.style.setProperty('--vvt', vv.offsetTop + 'px');
+    dlg.style.setProperty('--vvl', vv.offsetLeft + 'px');
+    dlg.style.setProperty('--vvw', vv.width + 'px');
   }
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', syncViewport); window.visualViewport.addEventListener('scroll', syncViewport); }
   // gestos: só o conteúdo da folha rola; fora dela, ou no começo/fim da rolagem, o toque é bloqueado e não passa para a página
-  let touchY = 0;
-  dlg.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  let touchY = 0, touchX = 0;
+  dlg.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; touchX = e.touches[0].clientX; }, { passive: true });
   dlg.addEventListener('touchmove', (e) => {
     const card = e.target.closest ? e.target.closest('.dlg-card') : null;
     if (!card) { e.preventDefault(); return; }
     let sc = e.target;
     while (sc && sc !== card && !(sc.scrollHeight > sc.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
     sc = sc || card;
-    const dy = e.touches[0].clientY - touchY;
+    const dy = e.touches[0].clientY - touchY, dx = e.touches[0].clientX - touchX;
+    if (Math.abs(dx) > Math.abs(dy) && !(e.target.closest && e.target.closest('.seg, .tbl-wrap'))) { e.preventDefault(); return; } // sem arrastar de lado
     const noTopo = sc.scrollTop <= 0, noFim = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
     if ((noTopo && dy > 0) || (noFim && dy < 0)) e.preventDefault();
   }, { passive: false });

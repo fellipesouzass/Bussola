@@ -1,7 +1,7 @@
 {
-  "version": "1.9.2",
-  "date": "2026-12-04",
+  "version": "1.9.3",
+  "date": "2026-12-09",
   "notes": [
-    "Cartão: compras feitas no dia do fechamento da fatura já vão para a fatura e o mês seguintes"
+    "Celular: formulário de lançamento não corre mais para os lados (campos com 16px, sem arrasto lateral)"
   ]
 }
