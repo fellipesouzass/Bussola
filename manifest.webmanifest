@@ -9,6 +9,7 @@
   "theme_color": "#5b5b69",
   "lang": "pt-BR",
   "icons": [
-    { "src": "assets/logo.png", "sizes": "574x574", "type": "image/png", "purpose": "any" }
+    { "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-app.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

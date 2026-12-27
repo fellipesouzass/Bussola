@@ -1348,7 +1348,7 @@
     S.setSettings({ lastNotifyDay: hoje });
     const body = itens.map((o) => o.cf.nome + ' — ' + (o.status === 'vencida' ? 'vencida' : o.dias === 0 ? 'vence hoje' : 'vence em ' + o.dias + 'd') + ' (' + R(o.cf.valor) + ')')
       .concat(cartoes.map(({ c, i }) => 'Fatura ' + c.nome + ' — vence ' + C.fmtShort(i.due) + ' (' + R(i.total) + ')')).join('\n');
-    const opts = { body, icon: 'assets/logo.png', tag: 'bussola-vencimentos' };
+    const opts = { body, icon: 'assets/icon.png', tag: 'bussola-vencimentos' };
     if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then((r) => r.showNotification('Contas fixas a pagar', opts)).catch(() => new Notification('Contas fixas a pagar', opts));
     else new Notification('Contas fixas a pagar', opts);
   }

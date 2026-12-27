@@ -64,11 +64,7 @@ h1, h2, h3, p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
 .brand-mark { width: 42px; height: 42px; filter: drop-shadow(0 6px 10px rgba(60, 60, 80, .25)); transition: transform .6s var(--spring); }
 .brand:hover .brand-mark { transform: rotate(-14deg) scale(1.06); }
-.needle { transform-origin: 50px 50px; transform: rotate(45deg); animation: needleIn 1.4s var(--spring) .1s both; }
-.brand:hover .needle { animation: needleWobble 1.1s var(--ease); }
 .brand-name { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
-@keyframes needleIn { from { transform: rotate(-215deg); } to { transform: rotate(45deg); } }
-@keyframes needleWobble { 0% { transform: rotate(45deg); } 25% { transform: rotate(120deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(58deg); } 100% { transform: rotate(45deg); } }
 
 .nav { position: relative; display: flex; flex-direction: column; gap: 4px; }
 .nav-ind {
