@@ -12,13 +12,13 @@
   'use strict';
 
   const THEME = {
-    accent: '#3F8FD2',      // faixa da tabela e títulos dos cartões
+    accent: '#004C98',      // faixa da tabela e títulos dos cartões
     ink: '#1F2430',         // texto principal
     muted: '#6B7080',       // rótulos e texto secundário
     line: '#E6E6EE',        // separadores e bordas
     card: '#F8F8FC',        // fundo dos cartões
     cardBorder: '#ECECF4',
-    footer: '#E5F0FB',      // faixa do rodapé
+    footer: '#E2EDF9',      // faixa do rodapé
     white: '#FFFFFF',
   };
 
@@ -32,18 +32,26 @@
     maxCategorias: 8,
   };
 
-  /** Logo da Bússola desenhado em vetor (centro cx, cy; raio r em mm). */
-  function drawCompass(doc, cx, cy, r) {
-    const s = r / 47; // 1 unidade da logo (viewBox 100) em mm
-    doc.circle(cx, cy, r, { fill: '#5B5B69' });
-    doc.circle(cx, cy, 37 * s, { fill: '#EAF0FA' });
-    doc.line(cx, cy - 23 * s, cx, cy + 23 * s, { color: '#A9BCD6', width: 5 * s });
-    doc.line(cx - 23 * s, cy, cx + 23 * s, cy, { color: '#A9BCD6', width: 5 * s });
-    const rot = (x, y) => { const a = Math.PI / 4; return [cx + (x * Math.cos(a) - y * Math.sin(a)) * s, cy + (x * Math.sin(a) + y * Math.cos(a)) * s]; };
-    const poly = (pts, fill) => doc.polygon(pts.map((p) => rot(p[0], p[1])), { fill });
-    poly([[0, -38], [9, 0], [-9, 0]], '#F0524F'); poly([[0, -38], [9, 0], [0, 0]], '#D9403F');
-    poly([[0, 38], [-9, 0], [9, 0]], '#6DB6E8'); poly([[0, 38], [-9, 0], [0, 0]], '#4A9BD9');
-    doc.circle(cx, cy, 7 * s, { fill: '#3A3A46' });
+  /** Logo do app desenhado em vetor (centro cx, cy; metade do lado r em mm). Coordenadas sobre o ícone de 512 × 512. */
+  function drawLogo(doc, cx, cy, r) {
+    const s = r / 256, white = '#FFFFFF';
+    const P2 = (x, y) => [cx + (x - 256) * s, cy + (y - 256) * s];
+    const arc = (ox, oy, raio, de, ate) => Array.from({ length: 17 }, (_, i) => {
+      const a = (de + (ate - de) * i / 16) * Math.PI / 180;
+      return P2(ox + raio * Math.cos(a), oy + raio * Math.sin(a));
+    });
+    const poly = (pts, fill) => doc.polygon(pts, { fill });
+    // fundo: quadrado de cantos arredondados
+    const k = 102;
+    poly([...arc(k, k, k, 180, 270), ...arc(512 - k, k, k, 270, 360), ...arc(512 - k, 512 - k, k, 0, 90), ...arc(k, 512 - k, k, 90, 180)], '#004C98');
+    // quarto cheio (em cima, à esquerda)
+    poly([P2(282, 282), ...arc(282, 282, 205, 180, 270)], white);
+    // três pedaços do anel: raio externo 164 e interno 85, centro em (272, 272)
+    const g = (v, raio) => Math.asin(v / raio) * 180 / Math.PI;
+    const peca = (de1, ate1, de2, ate2) => poly([...arc(272, 272, 164, de1, ate1), ...arc(272, 272, 85, ate2, de2)], white);
+    peca(g(35, 164) - 90, -g(11, 164), g(35, 85) - 90, -g(11, 85));            // cima, à direita
+    peca(g(10, 164), 90 - g(10, 164), g(10, 85), 90 - g(10, 85));               // baixo, à direita
+    peca(90 + g(11, 164), 180 - g(35, 164), 90 + g(11, 85), 180 - g(35, 85));   // baixo, à esquerda
   }
 
   /**
@@ -66,7 +74,7 @@
       });
     // logo
     doc.rect(150, 14, 46, 24, { stroke: T.line, lineWidth: 0.3, radius: 3 });
-    drawCompass(doc, 160, 26, 7.5);
+    drawLogo(doc, 160, 26, 7.5);
     doc.text('Bússola', 170, 28.2, { size: 13, bold: true, color: T.ink });
 
     /* ---------- cartões Emitido por / Cobrado de ---------- */

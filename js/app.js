@@ -281,7 +281,7 @@
     const arc = (a, b, col) => { const [x0, y0] = pt(a), [x1, y1] = pt(b); return '<path d="M' + x0 + ' ' + y0 + 'A80 80 0 0 1 ' + x1 + ' ' + y1 + '" stroke="' + col + '" stroke-width="14" fill="none"/>'; };
     const gauge = '<svg class="gauge" viewBox="0 0 200 122" style="--a:' + ang.toFixed(1) + 'deg" role="img" aria-label="Projeção em relação ao orçamento">' +
       arc(0.004, 0.636, 'var(--green)') + arc(0.644, 0.796, 'var(--amber)') + arc(0.804, 0.996, 'var(--red)') +
-      '<g class="g-needle"><path d="M96 100 100 34 104 100Z" fill="var(--red)"/><path d="M96 100h8l-4 18Z" fill="var(--blue)"/><circle cx="100" cy="100" r="8" fill="#3a3a46"/><circle cx="98" cy="98" r="2.4" fill="#6a6a7c"/></g></svg>';
+      '<g class="g-needle"><path d="M96 100 100 34 104 100Z" fill="var(--ink)"/><path d="M96 100h8l-4 18Z" fill="var(--blue)"/><circle cx="100" cy="100" r="8" fill="#3a3a46"/><circle cx="98" cy="98" r="2.4" fill="#6a6a7c"/></g></svg>';
 
     const budget = rows.length ? rows.map((r, i) => budgetRow(r, i)).join('') :
       '<div class="empty">' + ico('wallet') + '<b>Nada por aqui ainda</b>Lance um gasto ou defina o orçamento das categorias.</div>';
@@ -1324,7 +1324,7 @@
     document.documentElement.dataset.theme = resolved;
     S.setSettings({ theme: t });
     updateThemeIcon();
-    const m = $('meta[name="theme-color"]'); if (m) m.content = resolved === 'dark' ? '#1e2029' : '#5b5b69';
+    const m = $('meta[name="theme-color"]'); if (m) m.content = resolved === 'dark' ? '#161e2d' : '#004c98';
   }
   function updateThemeIcon() { $('#themeBtn').innerHTML = ico(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'); }
 
